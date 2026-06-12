@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -7,82 +8,70 @@ import '../main.dart';
 
 class SpellController extends GetxController {
   var isLoading = true.obs;
-  var spellsList = <Spell>[].obs;
-  var favoriteSpells = <Spell>[].obs;
+  var spellList = <Spell>[].obs;
   
+  // Menggunakan RxList agar Obx di view bisa mendengarkan perubahan data
+  var favoriteList = <Spell>[].obs;
   final box = GetStorage();
-  late String currentUser;
+  
+  String get currentUsername => box.read<String>('username') ?? 'default_user';
 
   @override
   void onInit() {
-    currentUser = box.read('username') ?? 'Guest';
-    getSpells();
-    loadFavorites();
     super.onInit();
+    fetchSpells();
+    loadFavorites();
   }
 
-  void getSpells() async {
+  void fetchSpells() async {
     try {
       isLoading(true);
       var spells = await ApiService.fetchSpells();
-      spellsList.assignAll(spells);
+      spellList.assignAll(spells);
+    } catch (e) {
+      Get.snackbar('Eror', 'Gagal mengambil data mantra', backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
       isLoading(false);
     }
   }
 
-  // Key storage unik per user agar daftar favorit terpisah antar akun
-  String get _favKey => 'fav_spells_$currentUser';
-
   void loadFavorites() {
-    List<dynamic>? storedFavs = box.read(_favKey);
-    if (storedFavs != null) {
-      favoriteSpells.assignAll(storedFavs.map((e) => Spell.fromJson(e)).toList());
-    }
+    var saved = box.read<List<dynamic>>('fav_spells_$currentUsername') ?? [];
+    var loadedSpells = saved.map((item) => Spell.fromJson(Map<String, dynamic>.from(item))).toList();
+    favoriteList.assignAll(loadedSpells);
   }
 
-  bool isFavorite(Spell spell) {
-    return favoriteSpells.any((element) => element.spell == spell.spell);
-  }
-
-  void toggleFavorite(Spell spell) {
-    if (isFavorite(spell)) {
-      favoriteSpells.removeWhere((element) => element.spell == spell.spell);
-      showNotification('Favorit Dihapus', 'Mantra ${spell.spell} dihapus dari daftar favorit!');
+  void toggleFavorite(Spell spellObj) {
+    // Cari tahu apakah mantra ini sudah ada di favorit atau belum
+    int index = favoriteList.indexWhere((element) => element.spell == spellObj.spell);
+    
+    if (index != -1) {
+      favoriteList.removeAt(index);
+      _showNotification(spellObj.spell); // Notifikasi hapus favorit
     } else {
-      favoriteSpells.add(spell);
+      favoriteList.add(spellObj);
     }
-    saveFavorites();
+    
+    // CRITICAL FIX: Memaksa RxList memperbarui state Obx di SpellsView secara instan
+    favoriteList.refresh();
+    
+    // Simpan ke GetStorage
+    var jsonList = favoriteList.map((element) => element.toJson()).toList();
+    box.write('fav_spells_$currentUsername', jsonList);
   }
 
-  void removeFavorite(Spell spell) {
-    favoriteSpells.removeWhere((element) => element.spell == spell.spell);
-    saveFavorites();
-    showNotification('Favorit Dihapus', 'Mantra ${spell.spell} dihapus dari daftar favorit!');
+  // Fungsi cek status yang sensitif terhadap perubahan reactive list
+  bool isFavorite(String spellName) {
+    return favoriteList.any((element) => element.spell == spellName);
   }
 
-  void saveFavorites() {
-    List<Map<String, dynamic>> jsonList = favoriteSpells.map((e) => e.toJson()).toList();
-    box.write(_favKey, jsonList);
-    favoriteSpells.refresh();
-  }
-
-  // Memicu Push Notification Lokal saat ada penghapusan dari daftar favorit
-  Future<void> showNotification(String title, String body) async {
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      'fav_channel_id',
-      'Favorite Notifications',
-      importance: Importance.max,
-      priority: Priority.high,
+  Future<void> _showNotification(String spellName) async {
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'del_ch', 'Hapus Favorit', importance: Importance.max, priority: Priority.high,
     );
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
     await flutterLocalNotificationsPlugin.show(
-      0,
-      title,
-      body,
-      platformChannelSpecifics,
+      0, 'Favorite Spell Dihapus', 'Mantra "$spellName" telah dikeluarkan dari list favorit.',
+      const NotificationDetails(android: androidDetails),
     );
   }
 }

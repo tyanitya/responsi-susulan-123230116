@@ -1,90 +1,89 @@
 import 'package:flutter/material.dart';
-import '../models/book_model.dart';
+import 'package:get/get.dart';
+import '../models/book_model.dart'; // Memastikan model Book ter-import sempurna
 
 class DetailBooksView extends StatelessWidget {
-  final Book book;
-
-  const DetailBooksView({super.key, required this.book});
+  const DetailBooksView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Menangkap data objek book yang dikirim via arguments dari BooksView
+    final Book book = Get.arguments;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(book.title ?? 'Detail Buku'),
-        centerTitle: true,
+        title: Text(book.title),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Judul Utama Buku
-            Text(
-              book.title ?? '-',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            
-          
-            if (book.originalTitle != null) ...[
-              Text(
-                "Original Title: ${book.originalTitle}",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                  color: Colors.grey[600],
+            const SizedBox(height: 10),
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  book.cover,
+                  height: 280,
+                  fit: BoxFit.contain,
+                  errorBuilder: (c, e, s) => const Icon(Icons.book, size: 120, color: Colors.deepPurple),
                 ),
               ),
-              const SizedBox(height: 16),
-            ],
-
-           
-            Row(
-              children: [
-                Icon(Icons.calendar_today, size: 20, color: Colors.grey[700]),
-                const SizedBox(width: 8),
-                Text(
-                  "Release Date: ${book.releaseDate ?? '-'}",
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.auto_stories, size: 20, color: Colors.grey[700]),
-                const SizedBox(width: 8),
-                Text(
-                  "Pages: ${book.pages ?? '-'}",
-                  style: const TextStyle(fontSize: 14),
-                ),
-              ],
             ),
             const SizedBox(height: 20),
-
-            const Divider(),
-            const SizedBox(height: 12),
-
-            // Deskripsi Buku
-            const Text(
-              "Description",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+            Text(
+              book.title,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.deepPurple),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            // Di baris ini properti book.number akan terbaca dengan aman karena model sudah di-save
+            Text(
+              'Harry Potter Series #${book.number}',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600], fontStyle: FontStyle.italic),
+            ),
+            const Divider(height: 40, thickness: 1.5),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Column(
+                  children: [
+                    const Icon(Icons.calendar_month, color: Colors.deepPurple, size: 28),
+                    const SizedBox(height: 4),
+                    const Text('Release Date', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    const SizedBox(height: 2),
+                    Text(book.releaseDate, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                Column(
+                  children: [
+                    const Icon(Icons.menu_book, color: Colors.deepPurple, size: 28),
+                    const SizedBox(height: 4),
+                    const Text('Pages', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    const SizedBox(height: 2),
+                    Text('${book.pages} pgs', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ],
+            ),
+            const Divider(height: 40, thickness: 1.5),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: const Text(
+                'Synopsis',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.deepPurple),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              book.description ?? 'Tidak ada deskripsi untuk buku ini.',
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.5,
-              ),
+              book.description,
+              style: const TextStyle(fontSize: 15, height: 1.5),
               textAlign: TextAlign.justify,
             ),
+            const SizedBox(height: 30),
           ],
         ),
       ),

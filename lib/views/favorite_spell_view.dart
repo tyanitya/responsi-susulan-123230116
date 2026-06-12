@@ -1,33 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/spell_controller.dart';
+import '../controllers/spell_controller.dart'; 
+import '../models/spell_model.dart';           
 
 class FavoriteSpellView extends StatelessWidget {
-  final SpellController spellController = Get.find<SpellController>();
+  const FavoriteSpellView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final SpellController spellController = Get.find<SpellController>();
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Favorite Spell'), [cite: 120]
+        title: const Text('My Favorite Spells'),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
       ),
       body: Obx(() {
-        if (spellController.favoriteSpells.isEmpty) {
-          return const Center(child: Text('Belum ada mantra favorit terdaftar.'));
+        if (spellController.favoriteList.isEmpty) {
+          return const Center(
+            child: Text(
+              'Belum ada mantra favorit tersimpan.',
+              style: TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+          );
         }
+        
         return ListView.builder(
-          itemCount: spellController.favoriteSpells.length,
+          padding: const EdgeInsets.all(12),
+          itemCount: spellController.favoriteList.length,
           itemBuilder: (context, index) {
-            final spell = spellController.favoriteSpells[index];
+            final Spell spellObj = spellController.favoriteList[index];
+
             return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              elevation: 2,
               child: ListTile(
-                leading: const Icon(Icons.auto_stories),
-                title: Text(spell.spell, style: const TextStyle(fontWeight: FontWeight.bold)), [cite: 48, 121]
-                subtitle: Text(spell.use), [cite: 48, 122]
+                title: Text(
+                  spellObj.spell, 
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple)
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text(spellObj.use),
+                ),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red), [cite: 49]
-                  onPressed: () => spellController.removeFavorite(spell), [cite: 49]
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  onPressed: () => spellController.toggleFavorite(spellObj),
                 ),
               ),
             );

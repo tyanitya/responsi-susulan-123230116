@@ -9,11 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  dependencies:
-  flutter:
-    sdk: flutter
-
-
   get: ^4.6.6
   get_storage: ^2.1.1
   http: ^1.2.0
@@ -22,7 +17,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_local_notifications: ^17.0.0
   flutter_lints: ^6.0.0
 
 flutter:

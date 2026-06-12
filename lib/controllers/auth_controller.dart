@@ -1,46 +1,47 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart'; // <--- TAMBAHKAN BARIS INI
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class AuthController extends GetxController {
   final box = GetStorage();
-  
-  final usernameController = TextEditingController();
-  final passwordController = TextEditingController();
-  final formKey = GlobalKey<FormState>();
+  var username = ''.obs;
 
-  String? validateUsername(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Username tidak boleh kosong';
-    }
-    if (value.length < 5) {
-      return 'Username memiliki minimal panjang 5 karakter';
-    }
-    return null;
+  @override
+  void onInit() {
+    super.onInit();
+    username.value = box.read<String>('username') ?? '';
   }
 
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password (NIM) tidak boleh kosong';
+  bool login(String user, String pass) {
+    box.erase();
+    if (user.trim().length < 5) {
+      Get.snackbar(
+        'Eror', 
+        'Username minimal harus 5 karakter', 
+        backgroundColor: Colors.red, 
+        colorText: Colors.white
+      );
+      return false;
     }
-    return null;
+    if (pass != '123230116') {
+      Get.snackbar(
+        'Eror', 
+        'Password salah! Gunakan NIM Anda', 
+        backgroundColor: Colors.red, 
+        colorText: Colors.white
+      );
+      return false;
+    }
+
+    box.write('username', user.trim());
+    username.value = user.trim();
+    Get.offAllNamed('/books');
+    return true;
   }
 
-  void login() {
-    if (formKey.currentState!.validate()) {
-     
-      box.write('username', usernameController.text.trim());
-      
-      Get.offAllNamed('/books');
-    }
-  }
-
-  void logout() {
-    box.remove('username'); 
+  void logout() async {
+    await box.erase();
+    username.value = '';
     Get.offAllNamed('/');
-  }
-
-  String getLoggedInUser() {
-    return box.read('username') ?? 'Guest';
   }
 }

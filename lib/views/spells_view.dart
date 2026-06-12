@@ -2,21 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/spell_controller.dart';
 import '../controllers/auth_controller.dart';
-import 'favorite_spell_view.dart';
 
 class SpellsView extends StatelessWidget {
-  final SpellController spellController = Get.put(SpellController());
-  final AuthController authController = Get.find<AuthController>();
+  const SpellsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Memanggil SpellController dan AuthController yang sudah terdaftar
+    final SpellController spellController = Get.put(SpellController());
+    final AuthController authController = Get.find();
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Harry Potter Spells Gallery'), [cite: 60]
+        title: const Text('Harry Potter Spells'),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout), [cite: 43]
-            onPressed: () => authController.logout(),
+            icon: const Icon(Icons.logout), 
+            onPressed: () => authController.logout()
           ),
         ],
       ),
@@ -24,45 +28,54 @@ class SpellsView extends StatelessWidget {
         if (spellController.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
+        
         return ListView.builder(
-          itemCount: spellController.spellsList.length,
+          padding: const EdgeInsets.all(12),
+          itemCount: spellController.spellList.length,
           itemBuilder: (context, index) {
-            final spell = spellController.spellsList[index];
-            final isFav = spellController.isFavorite(spell);
+            final spell = spellController.spellList[index];
+            
             return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              elevation: 2,
               child: ListTile(
-                leading: const Icon(Icons.auto_stories),
-                title: Text(spell.spell, style: const TextStyle(fontWeight: FontWeight.bold)), [cite: 42, 73]
-                subtitle: Text(spell.use), [cite: 42, 74]
-                trailing: IconButton(
-                  icon: Icon(
-                    isFav ? Icons.favorite : Icons.favorite_border, [cite: 44]
-                    color: isFav ? Colors.red : null,
-                  ),
-                  onPressed: () => spellController.toggleFavorite(spell), [cite: 44]
+                title: Text(
+                  spell.spell, 
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple)
                 ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text('Use: ${spell.use}'),
+                ),
+                // FIX: Bungkus IconButton dengan Obx agar mendeteksi perubahan state favoriteList secara instan
+                trailing: Obx(() {
+                  final isFav = spellController.isFavorite(spell.spell);
+                  return IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border, 
+                      color: isFav ? Colors.red : null
+                    ),
+                    onPressed: () => spellController.toggleFavorite(spell),
+                  );
+                }),
               ),
             );
           },
         );
       }),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(8.0),
+      bottomNavigationBar: BottomAppBar(
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => Get.back(), [cite: 46]
-                child: const Text('Books'), [cite: 91]
-              ),
+            TextButton.icon(
+              icon: const Icon(Icons.book, color: Colors.deepPurple), 
+              label: const Text('Books', style: TextStyle(color: Colors.deepPurple)), 
+              onPressed: () => Get.offAllNamed('/books')
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => Get.to(() => FavoriteSpellView()), [cite: 46]
-                child: const Text('Favorites'),
-              ),
+            TextButton.icon(
+              icon: const Icon(Icons.star, color: Colors.deepPurple), 
+              label: const Text('Favorites', style: TextStyle(color: Colors.deepPurple)), 
+              onPressed: () => Get.toNamed('/favorites')
             ),
           ],
         ),

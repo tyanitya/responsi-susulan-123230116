@@ -1,22 +1,28 @@
 import 'package:get/get.dart';
-import '../models/book_model.dart';
 import '../services/api_service.dart';
+import '../models/book_model.dart';
 
 class BookController extends GetxController {
   var isLoading = true.obs;
-  var booksList = <Book>[].obs;
+  var bookList = <Book>[].obs;
+  var errorMessage = ''.obs;
 
   @override
   void onInit() {
-    getBooks();
     super.onInit();
+    fetchBooks();
   }
 
-  void getBooks() async {
+  void fetchBooks() async {
     try {
       isLoading(true);
+      errorMessage('');
       var books = await ApiService.fetchBooks();
-      booksList.assignAll(books);
+      if (books.isNotEmpty) {
+        bookList.assignAll(books);
+      }
+    } catch (e) {
+      errorMessage('Gagal memuat data buku: $e');
     } finally {
       isLoading(false);
     }
